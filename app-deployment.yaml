@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vk-botferm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vk-botferm
+  template:
+    metadata:
+      labels:
+        app: vk-botferm
+    spec:
+      containers:
+      - name: vk-botferm
+        image: vk-botferm:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          value: "postgresql+asyncpg://postgres:postgres@postgres:5432/botfarm"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vk-botferm
+spec:
+  selector:
+    app: vk-botferm
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+  type: NodePort
